@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libro del Día</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; margin: 0; padding: 0; }
+    header { background: #222; color: white; padding: 1rem; font-size: 1.5rem; }
+    .card { background: white; border-radius: 12px; padding: 1rem; margin: 2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    img { max-width: 200px; border-radius: 10px; margin-bottom: 1rem; }
+    button { background: #ff4d6d; border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #ff1e50; }
+    nav { margin: 1rem; }
+    nav a { margin: 0 10px; text-decoration: none; color: #222; font-weight: bold; }
+    .favorites { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .fav-card { background: white; border-radius: 10px; padding: 0.5rem; width: 150px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .fav-card img { max-width: 100%; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>📚 Libro del Día</header>
+
+  <nav>
+    <a href="#" onclick="showDaily()">Inicio</a>
+    <a href="#" onclick="showFavorites()">Mis Favoritos</a>
+  </nav>
+
+  <div id="content"></div>
+
+  <script>
+    // 👉 Aquí metes tus libros
+    const books = [
+      { title: "", author: "", synopsis: "", image: "" },
+      { title: "", author: "", synopsis: "", image: "" },
+      { title: "", author: "", synopsis: "", image: "" },
+      // Añade más libros...
+    ];
+
+    // Calcula el libro del día según la fecha
+    const todayIndex = new Date().getDate() % books.length;
+    const todayBook = books[todayIndex];
+
+    function showDaily() {
+      document.getElementById("content").innerHTML = `
+        <div class="card">
+          <img src="${todayBook.image || 'https://via.placeholder.com/200'}" alt="Portada">
+          <h2>${todayBook.title || '(Título del libro)'}</h2>
+          <h4>${todayBook.author || '(Autor)'}</h4>
+          <p>${todayBook.synopsis || '(Sinopsis aquí...)'}</p>
+          <button onclick="saveFavorite()">❤️ Me gusta</button>
+        </div>
+      `;
+    }
+
+    function saveFavorite() {
+      let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+      favorites.push(todayBook);
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      alert("Libro guardado en favoritos!");
+    }
+
+    function showFavorites() {
+      let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+      if (favorites.length === 0) {
+        document.getElementById("content").innerHTML = `<p>No tienes favoritos aún.</p>`;
+        return;
+      }
+      document.getElementById("content").innerHTML = `
+        <h2>Mis Favoritos</h2>
+        <div class="favorites">
+          ${favorites.map(book => `
+            <div class="fav-card">
+              <img src="${book.image || 'https://via.placeholder.com/150'}" alt="Portada">
+              <h4>${book.title || '(Título)'}</h4>
+            </div>`).join('')}
+        </div>
+      `;
+    }
+
+    // Mostrar libro del día al inicio
+    showDaily();
+  </script>
+</body>
+</html>
